@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For you, 2027</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=Inter:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070c;--gold:#f4d35e;--rose:#e6b8a2;--cream:#f7ecdc;--serif:'Cormorant Garamond',Georgia,serif;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg);overflow-x:hidden}
+body{min-height:100vh;color:var(--cream);font-family:Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#sky{background:radial-gradient(ellipse at 50% 0,#1b1842,transparent 65%),var(--bg)}
+#fx{z-index:1}
+.glass{font:500 .95rem Inter,system-ui,sans-serif;color:var(--cream);background:rgba(255,255,255,.07);border:1px solid rgba(244,211,94,.5);border-radius:99px;padding:16px 30px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 30px rgba(244,211,94,.25),inset 0 0 14px rgba(255,255,255,.06);transition:transform .25s,box-shadow .25s}
+.glass:hover,.glass:focus-visible{box-shadow:0 0 46px rgba(244,211,94,.45);transform:translateY(-2px)}
+.glass:active{transform:scale(.96)}
+.glass:disabled{opacity:.6}
+.small{padding:10px 20px;font-size:.8rem}
+
+#intro{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:28px;text-align:center;transition:opacity .9s,transform .9s,filter .9s}
+#intro.gone{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
+h2{font:italic 400 clamp(2.2rem,10vw,3.6rem)/1.15 var(--serif);max-width:12ch;text-shadow:0 0 28px rgba(230,184,162,.55)}
+
+main{position:relative;z-index:2;overflow:hidden;text-align:center;padding:calc(env(safe-area-inset-top) + 11vh) 24px calc(env(safe-area-inset-bottom) + 80px)}
+header{max-width:520px;margin:0 auto}
+.focus{animation:focus 1.8s ease both}
+h1{font:italic 600 clamp(2.7rem,12vw,4.8rem)/1.1 var(--serif);overflow-wrap:anywhere;padding-bottom:.15em;background:linear-gradient(100deg,#c99a3f 20%,#f4d35e 35%,#fff8d8 50%,#e6b8a2 65%,#c99a3f 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite}
+#note p{font:italic 400 1.4rem/1.45 var(--serif);margin-top:14px;opacity:0;animation:rise 1.2s ease forwards}
+
+.deck{margin-top:11vh}
+#stack{position:relative;width:min(76vw,300px);aspect-ratio:4/5;margin:0 auto;outline-offset:14px}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;background:#f8f3ea;color:#2b2430;padding:12px 12px 8px;border-radius:5px;box-shadow:0 18px 40px rgba(0,0,0,.55);touch-action:pan-y;cursor:grab;transition:transform .65s cubic-bezier(.3,1.45,.5,1),opacity .6s ease-in}
+.photo{position:relative;aspect-ratio:1;flex:none;overflow:hidden;display:grid;place-content:center;color:#fffc;font-size:.8rem;line-height:2}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cap{flex:1;display:grid;place-content:center;font:500 1.3rem/1 Caveat,cursive}
+.date{font-size:.65rem;text-align:right;opacity:.6}
+.hint{font-size:.8rem;opacity:.55;margin:40px 0 14px}
+#replay{visibility:hidden}
+#replay.show{visibility:visible}
+
+.finale{margin-top:11vh;min-height:260px}
+#closing{font:italic 400 1.6rem/1.45 var(--serif);color:var(--rose);max-width:440px;margin:36px auto 0;opacity:0;filter:blur(8px);transition:opacity 2s,filter 2s}
+#closing.show{opacity:1;filter:none}
+
+#star{position:fixed;z-index:3;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:44px;height:44px;background:none;border:0;color:var(--gold);font-size:14px;cursor:pointer;opacity:.3;animation:pulse 2.8s ease-in-out infinite}
+dialog{margin:auto;width:min(88vw,360px);border:0;background:none;color:var(--cream)}
+dialog::backdrop{background:rgba(2,2,8,.65);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.letter{text-align:center;padding:34px 26px 26px;border-radius:22px;border:1px solid rgba(230,184,162,.4);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:0 0 50px rgba(230,184,162,.25);animation:rise .7s both}
+.letter span{font-size:2rem;color:var(--gold)}
+#ps{font:italic 400 1.5rem/1.45 var(--serif);margin:16px 0 26px}
+
+@keyframes shimmer{from{background-position:166.67% 0}to{background-position:0 0}}
+@keyframes focus{from{opacity:0;filter:blur(18px);transform:translateY(14px)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.7;text-shadow:0 0 12px var(--gold)}}
+@media (prefers-reduced-motion:reduce){h1,#star{animation:none}.card{transition-duration:.2s}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<canvas id="fx"></canvas>
+
+<section id="intro">
+  <h2>Ready to step into the new year?</h2>
+  <button class="glass" id="open">Open Your 2027</button>
+</section>
+
+<main id="main" hidden>
+  <header>
+    <div class="focus"><h1>Happy New Year,<br><span id="name"></span></h1></div>
+    <div id="note"></div>
+  </header>
+  <section class="deck">
+    <div id="stack" tabindex="0" aria-label="Our photos. Press Enter for the next one."></div>
+    <p class="hint">Swipe or tap the photo</p>
+    <button class="glass small" id="replay">↺ Replay Stack</button>
+  </section>
+  <section class="finale">
+    <button class="glass" id="wish">✦ Make a Wish for 2027</button>
+    <p id="closing"></p>
+  </section>
+</main>
+
+<button id="star" aria-label="A hidden note" hidden>★</button>
+<dialog id="secret"><div class="letter"><span>✉</span><p id="ps"></p><button class="glass small" id="close">Close</button></div></dialog>
+
+<script>
+/* =============== [PLACEHOLDERS] EDIT ONLY THIS BLOCK =============== */
+const CONFIG = {
+  herName: "[HER NAME]",
+  note: [
+    "[NOTE LINE 1: This year was brighter with you in it.]",
+    "[NOTE LINE 2: Thank you for every laugh and every little moment.]",
+    "[NOTE LINE 3: I hope 2027 is as kind to you as you are to others.]"
+  ],
+  photos: [   // src: a file name like "photo1.jpg" or a direct image link. Leave "" for the gradient.
+    { src: "", caption: "[CAPTION 1]", date: "[DATE 1]" },
+    { src: "", caption: "[CAPTION 2]", date: "[DATE 2]" },
+    { src: "", caption: "[CAPTION 3]", date: "[DATE 3]" },
+    { src: "", caption: "[CAPTION 4]", date: "[DATE 4]" }
+  ],
+  closing: "[CLOSING MESSAGE: Whatever you wished for, I hope it finds you.]",
+  secret: "[YOUR SECRET NOTE: P.S. My favorite part of 2026 was realizing that I adore you.]"
+};
+/* =================================================================== */
+
+const $ = q => document.querySelector(q);
+const R = Math.random;
+const sky = $('#sky'), fx = $('#fx'), s = sky.getContext('2d'), f = fx.getContext('2d');
+let W, H, mx = -999, my = -999, px = .5, py = .5;
+
+function resize() {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  [[sky, s], [fx, f]].forEach(([c, x]) => { c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); });
+}
+resize();
+addEventListener('resize', resize);
+
+/* ---------- Stars, gold dust, fireworks ---------- */
+const stars = Array.from({length: 150}, () => ({x: R(), y: R(), r: R() * 1.4 + .4, p: R() * 7, z: R()}));
+const dust = Array.from({length: 45}, () => ({x: R(), y: R(), vx: 0, vy: 0, r: R() * 1.5 + .6, p: R() * 7}));
+const COLORS = ['#f4d35e', '#f7e7ce', '#f4b6c2', '#dfe6f0', '#e6b8a2'];
+const GOLDS = ['#f4d35e', '#ffe9a3', '#d9a441'];
+let parts = [], rockets = [], meteors = [], idle = 0, last = performance.now();
+
+function line(x1, y1, x2, y2, color, width, alpha) {
+  f.globalAlpha = alpha; f.strokeStyle = color; f.lineWidth = width;
+  f.beginPath(); f.moveTo(x1, y1); f.lineTo(x2, y2); f.stroke();
+}
+function launch(x, y, gold) {
+  const sx = x + (R() - .5) * 80;
+  rockets.push({x, y, sx, ox: sx, oy: H, t: 0, gold});
+}
+function burst(x, y, gold) {
+  const set = gold ? GOLDS : COLORS;
+  [[52, 5.2], [30, 3], [16, 1.6]].forEach(([n, speed], layer) => {
+    const c = set[R() * set.length | 0];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + R() * .2, v = speed * (.8 + R() * .35);
+      parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, life: 1, fade: .009 + R() * .009, w: layer ? 1.6 : 2.2, spark: layer === 2});
+    }
+  });
+  if (parts.length > 1200) parts.splice(0, parts.length - 1200);
+}
+
+function frame(t) {
+  const dt = Math.max(0, Math.min((t - last) / 16.67, 3)); last = t;
+
+  s.clearRect(0, 0, W, H);
+  px += ((mx < 0 ? .5 : mx / W) - px) * .04 * dt;
+  py += ((my < 0 ? .5 : my / H) - py) * .04 * dt;
+  s.fillStyle = '#fff';
+  for (const a of stars) {
+    s.globalAlpha = .25 + .65 * Math.abs(Math.sin(t / 1100 + a.p));
+    s.fillRect(a.x * W - (px - .5) * a.z * 24, a.y * H - (py - .5) * a.z * 24, a.r, a.r);
+  }
+  s.fillStyle = '#f4d35e';
+  for (const d of dust) {
+    let x = d.x * W, y = d.y * H;
+    const dx = x - mx, dy = y - my, q = Math.hypot(dx, dy);
+    if (q > 0 && q < 110) { d.vx += dx / q * .14 * dt; d.vy += dy / q * .14 * dt; }
+    d.vx *= .95; d.vy *= .95;
+    x += (d.vx + Math.sin(t / 2000 + d.p) * .15) * dt;
+    y += (d.vy - .18) * dt;
+    d.x = (x / W + 1) % 1; d.y = (y / H + 1) % 1;
+    s.globalAlpha = .3 + .25 * Math.sin(t / 700 + d.p);
+    s.beginPath(); s.arc(x, y, d.r, 0, 7); s.fill();
+  }
+
+  idle = parts.length || rockets.length || meteors.length ? 0 : idle + 1;
+  if (idle > 40) f.clearRect(0, 0, W, H);
+  else {
+    f.globalCompositeOperation = 'destination-out';
+    f.globalAlpha = 1;
+    f.fillStyle = `rgba(0,0,0,${1 - Math.pow(.76, dt)})`;
+    f.fillRect(0, 0, W, H);
+    f.globalCompositeOperation = 'lighter';
+    f.lineCap = 'round';
+    rockets = rockets.filter(r => {
+      r.t = Math.min(r.t + dt / 42, 1);
+      const e = 1 - Math.pow(1 - r.t, 3), x = r.sx + (r.x - r.sx) * e, y = H + (r.y - H) * e;
+      line(r.ox, r.oy, x, y, '#f7e7ce', 2.2, 1);
+      r.ox = x; r.oy = y;
+      if (r.t < 1) return true;
+      burst(r.x, r.y, r.gold);
+      return false;
+    });
+    const drag = Math.pow(.967, dt);
+    parts = parts.filter(p => {
+      const ox = p.x, oy = p.y;
+      p.vx *= drag; p.vy = p.vy * drag + .05 * dt;   // air drag + gravity
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.fade * dt;
+      if (p.life <= 0) return false;
+      line(ox, oy, p.x, p.y, p.c, p.w * p.life + .4, p.spark && R() < .5 ? p.life * .2 : p.life);
+      return true;
+    });
+    meteors = meteors.filter(m => {
+      m.x += m.vx * dt; m.y += m.vy * dt; m.life -= .012 * dt;
+      line(m.x - m.vx * 5, m.y - m.vy * 5, m.x, m.y, '#fff1bd', 1.8, Math.max(m.life, 0));
+      return m.life > 0;
+    });
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Pointer: move dust, tap for fireworks ---------- */
+let down;
+const track = p => { mx = p.clientX; my = p.clientY; };
+addEventListener('pointermove', track);
+addEventListener('touchmove', e => track(e.touches[0]), {passive: true});
+addEventListener('touchend', () => { mx = my = -999; });
+addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+addEventListener('pointerup', e => {
+  if (!down || $('#secret').open || e.target.closest('button,.card,dialog')) return;
+  if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10) launch(e.clientX, e.clientY);
+});
+
+/* ---------- Text ---------- */
+$('#name').textContent = CONFIG.herName;
+$('#closing').textContent = CONFIG.closing;
+$('#ps').textContent = CONFIG.secret;
+CONFIG.note.forEach((text, i) => {
+  const p = document.createElement('p');
+  p.textContent = text;
+  p.style.animationDelay = 1.4 + i * .9 + 's';
+  $('#note').append(p);
+});
+
+/* ---------- Polaroid stack ---------- */
+const GRADS = ['135deg,#2b2a5c,#c98f86', '160deg,#101536,#6d4c7d,#d9a441', '135deg,#4a2545,#d9899c', '200deg,#0d1b2a,#415a77,#b9a98f'];
+const TILT = [-2, 4, -5, 3];
+let cur = 0;
+const cards = CONFIG.photos.map((d, i) => {
+  const c = document.createElement('article');
+  c.className = 'card';
+  c.innerHTML = `<div class="photo" style="background:linear-gradient(${GRADS[i % 4]})">✦<br>Photo ${i + 1}</div><p class="cap"></p><p class="date"></p>`;
+  c.querySelector('.cap').textContent = d.caption;
+  c.querySelector('.date').textContent = d.date;
+  if (d.src) {
+    const img = new Image();
+    img.alt = d.caption; img.draggable = false;
+    img.onerror = () => img.remove();
+    img.src = d.src;
+    c.querySelector('.photo').append(img);
+  }
+  $('#stack').append(c);
+  addSwipe(c, i);
+  return c;
+});
+
+function layout() {
+  cards.forEach((c, i) => {
+    const depth = i - cur;
+    c.style.zIndex = cards.length - i;
+    c.style.opacity = depth < 0 ? 0 : 1;
+    c.style.pointerEvents = depth ? 'none' : 'auto';
+    if (depth >= 0) c.style.transform = `translateY(${depth * 9}px) rotate(${TILT[i % 4]}deg) scale(${1 - depth * .03})`;
+  });
+  $('#replay').classList.toggle('show', cur === cards.length - 1);
+}
+function next(dir) {
+  if (cur < cards.length - 1) {
+    cards[cur].style.transform = `translateX(${dir * 130}vw) rotate(${dir * 28}deg)`;
+    cur++;
+  }
+  layout();
+}
+function addSwipe(card, i) {
+  let x0, y0, dx, dragging = false;
+  card.onpointerdown = e => {
+    if (i !== cur) return;
+    dragging = true; x0 = e.clientX; y0 = e.clientY; dx = 0;
+    card.setPointerCapture(e.pointerId);
+    card.style.transition = 'none';
+  };
+  card.onpointermove = e => {
+    if (!dragging) return;
+    dx = e.clientX - x0;
+    card.style.transform = `translate(${dx}px,${(e.clientY - y0) * .3}px) rotate(${dx * .07}deg)`;
+  };
+  card.onpointerup = e => {
+    if (!dragging) return;
+    dragging = false; card.style.transition = '';
+    const tapped = Math.hypot(dx, e.clientY - y0) < 8;
+    if (tapped || Math.abs(dx) > 70) next(dx < 0 ? -1 : 1); else layout();
+  };
+  card.onpointercancel = () => { dragging = false; card.style.transition = ''; layout(); };
+}
+layout();
+$('#replay').onclick = () => { cur = 0; layout(); };
+$('#stack').onkeydown = e => {
+  if (['Enter', ' ', 'ArrowRight', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); next(e.key === 'ArrowLeft' ? -1 : 1); }
+};
+
+/* ---------- Opening, finale, secret ---------- */
+$('#open').onclick = e => {
+  e.currentTarget.disabled = true;
+  $('#intro').classList.add('gone');
+  [[.5, .25], [.22, .36], [.78, .32], [.5, .15]].forEach(([x, y], i) => setTimeout(() => launch(W * x, H * y), i * 330));
+  setTimeout(() => { $('#intro').hidden = true; $('#main').hidden = false; $('#star').hidden = false; }, 900);
+};
+$('#wish').onclick = e => {
+  const button = e.currentTarget;
+  button.disabled = true;
+  for (let i = 0; i < 26; i++) setTimeout(() => {
+    launch(W * (.1 + R() * .8), H * (.08 + R() * .45), true);
+    meteors.push({x: R() * W * .8, y: R() * H * .3, vx: 6 + R() * 4, vy: 3 + R() * 2, life: 1});
+  }, i * 240);
+  setTimeout(() => {
+    $('#closing').classList.add('show');
+    $('#closing').scrollIntoView({behavior: 'smooth', block: 'center'});
+  }, 2200);
+  setTimeout(() => { button.disabled = false; }, 6500);
+};
+$('#star').onclick = () => $('#secret').showModal();
+$('#close').onclick = () => $('#secret').close();
+$('#secret').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+</script>
+</body>
+</html>
