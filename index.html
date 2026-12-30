@@ -322,5 +322,45 @@ $('#star').onclick = () => $('#secret').showModal();
 $('#close').onclick = () => $('#secret').close();
 $('#secret').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 </script>
+  <!-- Countdown lock: opens January 1, 2027, 12:00 AM (Philippine time) -->
+<style>
+#lock{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center}
+#clock{display:flex;justify-content:center;gap:10px;width:100%;min-height:74px}
+#clock div{flex:1;max-width:74px;padding:14px 2px 10px;border-radius:14px;border:1px solid rgba(244,211,94,.35);background:rgba(255,255,255,.05);font-size:.65rem}
+#clock b{display:block;margin-bottom:6px;font:italic 600 2.3rem/1 var(--serif);color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+#lock p{font:italic 400 1.3rem/1.45 var(--serif);color:var(--rose)}
+</style>
+<script>
+(() => {
+  const UNLOCK = Date.parse('2027-01-01T00:00:00+08:00');
+  if (new URLSearchParams(location.search).has('preview')) return;   // your test link
+
+  const intro = document.getElementById('intro');
+  const lock = document.createElement('section');
+  lock.id = 'lock';
+  lock.innerHTML = '<h2>Something is waiting for you</h2><div id="clock" role="timer"></div><p>It opens on January 1, at 12:00 AM ✦</p>';
+  intro.hidden = true;
+  intro.after(lock);
+
+  let offset = 0;   // real time minus phone time
+  async function sync() {   // ask the web host for the time, so changing the phone clock won't work
+    try {
+      const r = await fetch(location.pathname + '?t=' + Date.now(), {method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000)});
+      const t = Date.parse(r.headers.get('date'));
+      if (t) offset = t - Date.now();
+    } catch {}
+  }
+  async function tick() {
+    let left = UNLOCK - Date.now() - offset;
+    if (left <= 0) { await sync(); left = UNLOCK - Date.now() - offset; }   // double-check before opening
+    if (left <= 0) { lock.remove(); intro.hidden = false; return; }
+    const s = Math.ceil(left / 1000);
+    lock.querySelector('#clock').innerHTML = [['days', s / 86400], ['hours', s / 3600 % 24], ['mins', s / 60 % 60], ['secs', s % 60]]
+      .map(([name, v]) => `<div><b>${String(Math.floor(v)).padStart(2, '0')}</b>${name}</div>`).join('');
+    setTimeout(tick, 1000);
+  }
+  sync().then(tick);
+})();
+</script>
 </body>
 </html>
